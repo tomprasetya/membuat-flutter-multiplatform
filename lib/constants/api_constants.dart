@@ -4,7 +4,7 @@ class ApiConstants {
 
   /// Base URL API
   /// TODO: Ganti dengan URL production saat deploy
-  static const String baseUrl = 'http://localhost:3000/api/v1';
+  static const String baseUrl = 'http://192.168.90.185:3000/api/v1';
 
   /// Timeout untuk request (dalam detik)
   static const int timeoutSeconds = 30;
@@ -14,4 +14,7 @@ class ApiConstants {
   static const String login = '/auth/login';
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
+
+  /// Plants endpoints
+  static const String plants = '/plants';
 }

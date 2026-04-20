@@ -4,6 +4,8 @@ import '../providers/auth_provider.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/dashboard_screen.dart';
+import '../screens/plant_list_screen.dart';
+import '../screens/plant_form_screen.dart';
 
 /// Konfigurasi GoRouter aplikasi.
 class AppRouter {
@@ -38,6 +40,17 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.dashboard,
           builder: (context, state) => const DashboardScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.plants,
+          builder: (context, state) => const PlantListScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.plantForm,
+          builder: (context, state) {
+            final id = state.uri.queryParameters['id'];
+            return PlantFormScreen(plantId: id);
+          },
         ),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
 import '../providers/auth_provider.dart';
+import '../providers/plant_provider.dart';
 
 /// Halaman dashboard utama aplikasi.
 class DashboardScreen extends StatelessWidget {
@@ -129,9 +130,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      // TODO: Navigate to all plants
-                    },
+                    onPressed: () => context.push(AppRoutes.plants),
                     child: const Text('Lihat Semua'),
                   ),
                 ],
@@ -171,9 +170,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
-                      onPressed: () {
-                        // TODO: Navigate to add plant
-                      },
+                      onPressed: () => context.push(AppRoutes.plantForm),
                       icon: const Icon(Icons.add),
                       label: const Text('Tambah Tanaman'),
                       style: ElevatedButton.styleFrom(
