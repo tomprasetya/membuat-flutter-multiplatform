@@ -195,12 +195,24 @@ class _PlantListScreenState extends State<PlantListScreen> {
                 onSelected: (value) async {
                   if (value == 'edit') {
                     context.push('${AppRoutes.plantForm}?id=${plant.id}');
+                  } else if (value == 'growth_logs') {
+                    context.push('/plants/${plant.id}/growth-logs');
                   } else if (value == 'delete') {
                     _confirmDelete(context, plant.id, plant.namaTanaman);
                   }
                 },
                 itemBuilder: (context) => [
                   const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  const PopupMenuItem(
+                    value: 'growth_logs',
+                    child: Row(
+                      children: [
+                        Icon(Icons.trending_up, size: 18, color: Colors.green),
+                        SizedBox(width: 8),
+                        Text('Log Pertumbuhan'),
+                      ],
+                    ),
+                  ),
                   const PopupMenuItem(value: 'delete', child: Text('Hapus', style: TextStyle(color: Colors.red))),
                 ],
               ),

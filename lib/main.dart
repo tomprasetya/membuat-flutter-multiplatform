@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'constants/app_colors.dart';
 import 'providers/auth_provider.dart';
 import 'providers/plant_provider.dart';
+import 'providers/growth_log_provider.dart';
 import 'routes/app_router.dart';
 
 void main() {
@@ -19,6 +20,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => PlantProvider()),
+        ChangeNotifierProvider(create: (_) => GrowthLogProvider()),
       ],
       child: Builder(
         builder: (context) {

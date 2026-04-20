@@ -17,4 +17,7 @@ class ApiConstants {
 
   /// Plants endpoints
   static const String plants = '/plants';
+
+  /// Growth logs endpoints
+  static const String growthLogs = '/growth-logs';
 }

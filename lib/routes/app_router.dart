@@ -6,6 +6,8 @@ import '../screens/register_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/plant_list_screen.dart';
 import '../screens/plant_form_screen.dart';
+import '../screens/growth_log_list_screen.dart';
+import '../screens/growth_log_form_screen.dart';
 
 /// Konfigurasi GoRouter aplikasi.
 class AppRouter {
@@ -50,6 +52,26 @@ class AppRouter {
           builder: (context, state) {
             final id = state.uri.queryParameters['id'];
             return PlantFormScreen(plantId: id);
+          },
+        ),
+        GoRoute(
+          path: '/plants/:plantId/growth-logs',
+          builder: (context, state) {
+            final plantId = state.pathParameters['plantId']!;
+            return GrowthLogListScreen(plantId: plantId);
+          },
+        ),
+        GoRoute(
+          path: '/plants/:plantId/growth-logs/form',
+          builder: (context, state) {
+            final plantId = state.pathParameters['plantId']!;
+            final id = state.uri.queryParameters['id'];
+            final plantName = state.uri.queryParameters['plantName'] ?? 'Tanaman';
+            return GrowthLogFormScreen(
+              plantId: plantId,
+              id: id,
+              plantName: plantName,
+            );
           },
         ),
       ],

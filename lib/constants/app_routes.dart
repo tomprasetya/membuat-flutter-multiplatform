@@ -7,4 +7,7 @@ class AppRoutes {
   static const String dashboard = '/dashboard';
   static const String plants = '/plants';
   static const String plantForm = '/plants/form';
+
+  static const String growthLogs = '/plants/:plantId/growth-logs';
+  static const String growthLogForm = '/plants/:plantId/growth-logs/form';
 }
