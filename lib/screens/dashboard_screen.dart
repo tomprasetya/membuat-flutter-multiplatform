@@ -3,17 +3,43 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
+import '../models/plant_model.dart';
 import '../providers/auth_provider.dart';
 import '../providers/plant_provider.dart';
 
 /// Halaman dashboard utama aplikasi.
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _loadPlants();
+  }
+
+  void _loadPlants() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authProvider = context.read<AuthProvider>();
+      final plantProvider = context.read<PlantProvider>();
+      final token = authProvider.token;
+      if (token != null) {
+        plantProvider.fetchPlants(token);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final plantProvider = context.watch<PlantProvider>();
     final user = authProvider.user;
+    final plants = plantProvider.plants;
+    final activePlants = plants.where((p) => p.status == 'aktif').length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -100,7 +126,7 @@ class DashboardScreen extends StatelessWidget {
                       context,
                       icon: Icons.local_florist,
                       title: 'Total Tanaman',
-                      value: '0',
+                      value: plants.length.toString(),
                       color: AppColors.primary,
                     ),
                   ),
@@ -108,9 +134,9 @@ class DashboardScreen extends StatelessWidget {
                   Expanded(
                     child: _buildStatCard(
                       context,
-                      icon: Icons.water_drop,
-                      title: 'Perlu Disiram',
-                      value: '0',
+                      icon: Icons.check_circle,
+                      title: 'Tanaman Aktif',
+                      value: activePlants.toString(),
                       color: AppColors.info,
                     ),
                   ),
@@ -137,57 +163,67 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Empty State
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(40),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.local_florist_outlined,
-                      size: 64,
-                      color: AppColors.textHint,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Belum Ada Tanaman',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textSecondary,
+              // Plants List or Empty State
+              if (plantProvider.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (plants.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(40),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.local_florist_outlined,
+                        size: 64,
+                        color: AppColors.textHint,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Tambahkan tanaman pertama Anda untuk mulai melacak pertumbuhannya',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton.icon(
-                      onPressed: () => context.push(AppRoutes.plantForm),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Tambah Tanaman'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Belum Ada Tanaman',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Tambahkan tanaman pertama Anda untuk mulai melacak pertumbuhannya',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: () => context.push(AppRoutes.plantForm),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Tambah Tanaman'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                _buildPlantsList(plants),
             ],
           ),
         ),
@@ -236,6 +272,89 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPlantsList(List<PlantModel> plants) {
+    // Tampilkan maksimal 3 tanaman di dashboard
+    final displayPlants = plants.take(3).toList();
+
+    return Column(
+      children: displayPlants.map((plant) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: ListTile(
+            onTap: () {
+              context.push('${AppRoutes.plants}/${plant.id}');
+            },
+            leading: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: plant.fotoUrl != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        plant.fotoUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.local_florist,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
+                  : Icon(
+                      Icons.local_florist,
+                      color: AppColors.primary,
+                    ),
+            ),
+            title: Text(
+              plant.namaTanaman,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              plant.jenis,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: plant.status == 'aktif'
+                    ? Colors.green.withValues(alpha: 0.1)
+                    : Colors.grey.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                plant.status == 'aktif' ? 'Aktif' : 'Nonaktif',
+                style: TextStyle(
+                  color: plant.status == 'aktif' ? Colors.green : Colors.grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }
