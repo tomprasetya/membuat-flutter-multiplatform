@@ -69,7 +69,7 @@ class MyApp extends StatelessWidget {
                 ),
               ),
             ),
-            routerConfig: AppRouter.getRouter(context),
+            routerConfig: AppRouter.getRouter(context.read<AuthProvider>()),
           );
         },
       ),

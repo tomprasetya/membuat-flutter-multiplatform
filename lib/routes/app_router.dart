@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import '../constants/app_routes.dart';
 import '../providers/auth_provider.dart';
 import '../screens/login_screen.dart';
@@ -9,11 +7,11 @@ import '../screens/dashboard_screen.dart';
 
 /// Konfigurasi GoRouter aplikasi.
 class AppRouter {
-  static GoRouter getRouter(BuildContext context) {
+  static GoRouter getRouter(AuthProvider authProvider) {
     return GoRouter(
       initialLocation: AppRoutes.login,
+      refreshListenable: authProvider, // Listen perubahan auth state
       redirect: (context, state) {
-        final authProvider = context.read<AuthProvider>();
         final isAuthenticated = authProvider.isAuthenticated;
         final isAuthRoute = state.matchedLocation == AppRoutes.login ||
             state.matchedLocation == AppRoutes.register;

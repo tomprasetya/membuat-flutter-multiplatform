@@ -41,9 +41,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (!success && mounted) {
+        // Baca ulang errorMessage dari provider setelah await
+        final errorMessage = context.read<AuthProvider>().errorMessage;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Registrasi gagal'),
+            content: Text(errorMessage ?? 'Registrasi gagal'),
             backgroundColor: AppColors.error,
           ),
         );

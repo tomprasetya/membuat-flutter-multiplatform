@@ -36,9 +36,11 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (!success && mounted) {
+        // Baca ulang errorMessage dari provider setelah await
+        final errorMessage = context.read<AuthProvider>().errorMessage;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Login gagal'),
+            content: Text(errorMessage ?? 'Login gagal'),
             backgroundColor: AppColors.error,
           ),
         );

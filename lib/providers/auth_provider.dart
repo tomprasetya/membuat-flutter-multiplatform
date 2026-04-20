@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
+import '../services/auth_service.dart';
 
 /// Provider untuk mengelola state autentikasi pengguna.
 class AuthProvider extends ChangeNotifier {
+  final AuthService _authService = AuthService();
+
   UserModel? _user;
+  String? _token;
   bool _isLoading = false;
   String? _errorMessage;
 
   UserModel? get user => _user;
+  String? get token => _token;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  bool get isAuthenticated => _user != null;
+  bool get isAuthenticated => _user != null && _token != null;
 
   /// Login pengguna dengan email dan password.
   Future<bool> login(String email, String password) async {
@@ -18,30 +23,25 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      // Simulasi delay network call
-      await Future.delayed(const Duration(seconds: 1));
+      final result = await _authService.login(
+        email: email,
+        password: password,
+      );
 
-      // Validasi sederhana (mock)
-      if (email.isNotEmpty && password.length >= 6) {
-        _user = UserModel(
-          id: '1',
-          email: email,
-          name: email.split('@').first,
-        );
-        _setLoading(false);
-        notifyListeners();
+      if (result['success'] == true) {
+        _user = result['user'] as UserModel;
+        _token = result['token'] as String?;
         return true;
       } else {
-        _errorMessage = 'Email atau password tidak valid';
-        _setLoading(false);
-        notifyListeners();
+        _errorMessage = result['message'] as String? ?? 'Login gagal';
         return false;
       }
     } catch (e) {
-      _errorMessage = 'Terjadi kesalahan. Silakan coba lagi.';
+      _errorMessage = e.toString();
+      return false;
+    } finally {
       _setLoading(false);
       notifyListeners();
-      return false;
     }
   }
 
@@ -51,36 +51,33 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      // Simulasi delay network call
-      await Future.delayed(const Duration(seconds: 1));
+      final result = await _authService.register(
+        nama: name,
+        email: email,
+        password: password,
+      );
 
-      // Validasi sederhana (mock)
-      if (name.isNotEmpty && email.isNotEmpty && password.length >= 6) {
-        _user = UserModel(
-          id: '1',
-          email: email,
-          name: name,
-        );
-        _setLoading(false);
-        notifyListeners();
+      if (result['success'] == true) {
+        _user = result['user'] as UserModel;
+        _token = result['token'] as String?;
         return true;
       } else {
-        _errorMessage = 'Data tidak valid. Password minimal 6 karakter.';
-        _setLoading(false);
-        notifyListeners();
+        _errorMessage = result['message'] as String? ?? 'Registrasi gagal';
         return false;
       }
     } catch (e) {
-      _errorMessage = 'Terjadi kesalahan. Silakan coba lagi.';
+      _errorMessage = e.toString();
+      return false;
+    } finally {
       _setLoading(false);
       notifyListeners();
-      return false;
     }
   }
 
   /// Logout pengguna.
   void logout() {
     _user = null;
+    _token = null;
     _errorMessage = null;
     notifyListeners();
   }
@@ -89,6 +86,12 @@ class AuthProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authService.dispose();
+    super.dispose();
   }
 
   void _setLoading(bool value) {
